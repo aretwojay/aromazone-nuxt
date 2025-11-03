@@ -3,7 +3,10 @@ import type { Character } from "@tutkli/jikan-ts";
 
 defineProps<{
   animeCharacter: Character;
-  rollAnime?: () => Promise<void>;
+  isClaimed?: boolean;
+  rollCharacter?: () => Promise<void>;
+  canRollCharacter?: boolean;
+  claimCharacter?: () => void;
 }>();
 
 const isExpanded = ref(false);
@@ -33,6 +36,19 @@ const isExpanded = ref(false);
               <span class="text-lg">❤️</span>
             </template>
             {{ animeCharacter.favorites?.toLocaleString() || "0" }}
+          </UBadge>
+
+          <!-- Claimed Badge -->
+          <UBadge
+            v-if="isClaimed"
+            class="absolute top-4 left-4"
+            variant="solid"
+            size="lg"
+          >
+            <template #leading>
+              <span class="text-lg">✨</span>
+            </template>
+            Claimed
           </UBadge>
         </div>
       </template>
@@ -73,16 +89,25 @@ const isExpanded = ref(false);
         </div>
 
         <!-- Action Buttons -->
-        <div v-if="rollAnime" class="flex gap-3 pt-4">
-          <UButton variant="solid" size="lg" block icon="i-heroicons-heart">
-            Claim
+        <div v-if="rollCharacter || claimCharacter" class="flex gap-3 pt-4">
+          <UButton
+            v-if="claimCharacter"
+            variant="solid"
+            size="lg"
+            block
+            icon="i-heroicons-heart"
+            :disabled="isClaimed"
+            @click="claimCharacter"
+          >
+            {{ isClaimed ? "Already Claimed" : "Claim" }}
           </UButton>
           <UButton
+            v-if="rollCharacter"
             variant="solid"
             size="lg"
             block
             icon="i-heroicons-arrow-path"
-            @click="rollAnime"
+            @click="rollCharacter"
           >
             Roll Again
           </UButton>
